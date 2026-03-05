@@ -148,8 +148,6 @@ def insert_data_into_db(payload):
     cursor.close()
     conn.close()
 
-    raise NotImplementedError("Database insert function not implemented.")
-
 #Database Function Stub
 def fetch_data_from_db():
     """
