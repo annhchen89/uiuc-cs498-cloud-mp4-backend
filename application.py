@@ -118,7 +118,36 @@ def insert_data_into_db(payload):
     """
     create_db_table()
     # TODO: Implement the database call    
-    
+    conn = pymysql.connect(
+        host=os.environ['DB_HOST'],
+        user=os.environ['DB_USER'],
+        password=os.environ['DB_PASSWORD'],
+        database=os.environ['DB_NAME']
+    )
+
+    cursor = conn.cursor()
+
+    query = """
+        INSERT INTO events (title, description, image_url, date, location)
+        VALUES (%s, %s, %s, %s, %s)
+    """
+
+    cursor.execute(
+        query,
+        (
+            payload["title"],
+            payload["description"],
+            payload["image_url"],
+            payload["date"],
+            payload["location"]
+        )
+    )
+
+    conn.commit()
+
+    cursor.close()
+    conn.close()
+
     raise NotImplementedError("Database insert function not implemented.")
 
 #Database Function Stub
@@ -127,9 +156,38 @@ def fetch_data_from_db():
     Stub for database communication.
     Implement this function to fetch your data from the database.
     """
-    # TODO: Implement the database call
+    conn = pymysql.connect(
+        host=os.environ['DB_HOST'],
+        user=os.environ['DB_USER'],
+        password=os.environ['DB_PASSWORD'],
+        database=os.environ['DB_NAME']
+    )
+
+    cursor = conn.cursor(pymysql.cursors.DictCursor)
+
+    query = "SELECT * FROM events ORDER BY date ASC"
+    cursor.execute(query)
+
+    rows = cursor.fetchall()
+
+    events = []
+    for row in rows:
+        formatted_date = (row["date"])
+
+        events.append({
+            "title": row["title"],
+            "description": row["description"],
+            "image_url": row["image_url"],
+            "location": row["location"],
+            "date": formatted_date
+        })
+
+    cursor.close()
+    conn.close()
+
+    return events
     
-    raise NotImplementedError("Database fetch function not implemented.")
+    # raise NotImplementedError("Database fetch function not implemented.")
 
 if __name__ == '__main__':
     application.run(host='0.0.0.0', port=int(os.environ.get('PORT', 5000)))
